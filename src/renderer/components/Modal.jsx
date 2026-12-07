@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 //
 // Settings became a modal because it is a place someone goes, changes one
 // thing, and leaves. As a screen it had to be navigated to and away from, which
-// meant losing whatever was on screen and finding the way back afterwards. A
+// meant losing whatever was on screen and finding the way back afterward. A
 // layer over the top keeps the context and makes leaving a single gesture.
 //
 // Four things a modal has to get right and most do not. Escape closes it. Focus

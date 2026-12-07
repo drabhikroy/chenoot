@@ -147,7 +147,7 @@ const FIELDS = {
     label: 'Accessibility requirements',
     level: IMPROVING,
     asks: 'Screen reader support, reading level, language versions, or other stated requirements.',
-    why: 'These constrain format and wording, and retrofitting them afterwards rarely works.'
+    why: 'These constrain format and wording, and retrofitting them afterward rarely works.'
   }
 };
 

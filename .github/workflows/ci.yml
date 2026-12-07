@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The checks only read the code.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tests and writing standards
+        run: npm test
+
+      # src/renderer/app.js is committed so the app runs without a build step.
+      # Rebuilding it must give the same file, apart from the build time it
+      # carries, or the committed bundle is out of date with its sources.
+      - name: Committed bundle matches its sources
+        run: |
+          set -euo pipefail
+          stamp='s/"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}"/"STAMP"/'
+          sed -E "$stamp" src/renderer/app.js > "$RUNNER_TEMP/committed.js"
+          npm run build:renderer
+          sed -E "$stamp" src/renderer/app.js > "$RUNNER_TEMP/rebuilt.js"
+          if ! cmp -s "$RUNNER_TEMP/committed.js" "$RUNNER_TEMP/rebuilt.js"; then
+            echo "src/renderer/app.js is out of date. Run npm run build:renderer and commit the result."
+            exit 1
+          fi

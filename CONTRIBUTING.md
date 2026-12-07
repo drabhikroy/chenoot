@@ -34,12 +34,13 @@ count alone.
 
 ## Style
 
-`standards/lexicon.js` holds the banned lexicon as word roots rather
-than surface forms, so banning one root also catches every inflected
-form built from it. `standards/prose.js` checks source, comments, and
-documentation against it, and also rejects forbidden characters and
-contractions. Run with `npm run standards`, or automatically before
-`npm test`.
+The writing rules (no em or en dashes, no contractions, no blocked words,
+American spelling) live in `house-standards/`, the copy every app carries,
+so change them in the house-standards repository rather than here.
+Chenoot's own settings, such as the REDCap column names and the published
+titles it quotes, are in `standards.config.json`. `test/standards-check.js`
+runs those rules and adds Chenoot's comment density floor. Run with
+`npm run standards`, or automatically before `npm test`.
 
 ## Accessibility
 

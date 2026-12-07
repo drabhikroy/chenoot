@@ -5,13 +5,9 @@
 // reach the network except through the small set of channels declared in
 // ipc.js, and the preload script is the only bridge across that line.
 //
-// This is where the portfolio convention of writing scripts inline does not
-// carry over. In a Shiny application inline JavaScript avoids a separate assets
-// directory and costs nothing. In Electron it requires unsafe-inline in the
-// content security policy, which is the single most common way an Electron
-// application becomes exploitable. The underlying intent, that the application
-// is self-contained and fetches nothing at runtime, is kept and is in fact
-// stricter here: the policy below permits no remote origin of any kind.
+// Scripts and styles load from bundled files, never inline, so the content
+// security policy needs no unsafe-inline. The policy below also permits no
+// remote origin of any kind: the interface fetches nothing at runtime.
 
 const { app, BrowserWindow, session, shell } = require('electron');
 const path = require('node:path');
@@ -20,22 +16,18 @@ const { registerHandlers } = require('./ipc');
 // One storage folder, whichever way the application was started. Electron
 // names the user data folder after the application, and the application has
 // two names: the package name when it is run from source, and the product name
-// when it is packaged. Those resolve to different folders, so the settings,
-// the downloaded Ollama runtime, the model selection, and the run history all
-// appeared to reset when someone moved between a built copy and a development
-// one. The application was reading a different directory and finding it empty,
-// which looks exactly like having been wiped. Setting the name before anything
-// asks for a path pins both to the same place. It has to happen here, at the
+// when it is packaged. Those resolve to different folders, so a built copy and
+// a development copy would each see an empty store. Setting the name before
+// anything asks for a path pins both to the same place. It has to happen here, at the
 // top of the main process, because settings and the runtime both resolve their
 // paths on first use and the first use can come from a handler registered
 // below.
 app.setName('Chenoot');
 
-// Pinning the name fixes the problem going forward and orphans whatever was
-// written before the fix, which for an existing user is every setting, the
-// downloaded runtime, and the whole run history. Copying rather than moving
-// means a failure partway leaves the original intact, and the marker file
-// stops this running on every launch.
+// Data written under the lowercase folder name (settings, the downloaded
+// runtime, run history) is copied into the pinned folder once. Copying rather
+// than moving means a failure partway leaves the original intact, and the
+// marker file stops this running on every launch.
 function adoptEarlierStorage() {
   const fs = require('node:fs');
   const current = app.getPath('userData');

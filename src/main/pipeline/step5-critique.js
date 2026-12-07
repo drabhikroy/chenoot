@@ -165,7 +165,7 @@ async function run({ input, results, backend, trail, entry, report, note }) {
             description: item + ': ' + flagged.message,
             evidence: flagged.evidence,
             // Measured checks and model judgments land in the same list, and
-            // this field is the only thing distinguishing them afterwards.
+            // this field is the only thing distinguishing them afterward.
             provenance: flagged.source === 'model' ? PROVENANCE.JUDGED : PROVENANCE.MEASURED
           });
         });

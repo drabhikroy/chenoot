@@ -297,7 +297,7 @@ function registerHandlers(getWindow) {
 
     // Confirmed against what Ollama reports, not read off the response,
     // for the same reason the pull is: an answer saying the work was done is
-    // weaker evidence than the state afterwards.
+    // weaker evidence than the state afterward.
     const after = await backend.status();
     if (catalog.isInstalled(model, after.installed || [])) {
       return {
@@ -364,7 +364,7 @@ function registerHandlers(getWindow) {
       // Adopted, not merely downloaded. Downloading a model and then not using
       // it is not a thing anyone means to do. The choice is written where the
       // pipeline reads it, and Settings offers every installed model if the
-      // person wants a different one afterwards.
+      // person wants a different one afterward.
       const key = catalog.settingKeyFor(model);
       const previous = settingsStore.load()[key];
       let adopted = null;

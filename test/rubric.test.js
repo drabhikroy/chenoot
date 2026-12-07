@@ -243,7 +243,7 @@ test('the renderer and the main process agree about order', function () {
 test('the renderer prints the scale point beside each anchor', function () {
   // The results screen printed the position in the row instead of the point on
   // the scale, so a descending five point scale numbered the most positive
-  // anchor 1. It read correctly and scored backwards, which is the failure this
+  // anchor 1. It read correctly and scored backward, which is the failure this
   // whole separation exists to prevent.
   const screen = fs.readFileSync(
     path.join(__dirname, '..', 'src', 'renderer', 'screens', 'ResultsScreen.jsx'), 'utf8'

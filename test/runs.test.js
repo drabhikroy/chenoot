@@ -76,11 +76,10 @@ test('runs with no recorded duration are excluded', function () {
 
 // ---- Estimating a run ----------------------------------------------------
 //
-// The first version multiplied a flat rate by the item count and nothing else,
-// so the default of twenty items always reported half an hour no matter what
-// machine or model was behind it. Nine steps run whether the instrument holds
-// four items or forty, and treating a run as purely per item overshoots at the
-// top of the range and undershoots at the bottom.
+// Nine steps run whether the instrument holds four items or forty, so a run
+// has a fixed cost as well as a per item cost. Treating it as purely per item
+// would overshoot at the top of the range and undershoot at the bottom, and it
+// would ignore the machine and model behind the run.
 
 test('a run has a fixed cost as well as a per item one', function () {
   const context = { machine: { cores: 8, memoryGb: 16 }, modelMemoryGb: 8 };

@@ -25,10 +25,8 @@ const runtime = (function () {
 const updates = require('../src/main/updates');
 
 test('every asset entry names a real archive and how to unpack it', function () {
-  // The first version of this table guessed at names like "ollama-darwin",
-  // every one of which returns a 404. These were checked against the release
-  // endpoint, and all of them are archives, not bare executables, which
-  // is what the guessing got wrong.
+  // Every name was checked against the release endpoint. All of them are
+  // archives, not bare executables.
   Object.keys(runtime.ASSETS).forEach(function (key) {
     const spec = runtime.ASSETS[key];
     assert.ok(spec.asset && /\.(tgz|zip)$/.test(spec.asset), key + ' names no archive');

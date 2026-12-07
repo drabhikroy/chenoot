@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { GraduatedRule } from '../components/GraduatedRule.jsx';
 
-// The brief, in the left column of the workspace. Four fields are shown up front. Everything else is available
-// under one expandable section. That created two problems. A field can improve
-// the result without needing to block someone from continuing, and requiring
-// research questions assumed every questionnaire was part of a research study.
-// Showing the full set of fields at once also made the form much harder to get
-// through. The form now uses one column with labels above each field. This
-// gives the eye one clear path down the page. Placing fields side by side may
-// save space, but it makes the form harder to scan and complete.
+// The brief, in the left column of the workspace. Four fields are shown up
+// front and everything else sits under one expandable section, since an
+// optional field can improve the result without blocking anyone from
+// continuing, and not every questionnaire is part of a research study. The
+// form uses one column with labels above each field, which gives the eye one
+// clear path down the page and is easier to scan than fields side by side.
 
 const MINIMUM_ITEMS = 4;
 const MAXIMUM_ITEMS = 120;

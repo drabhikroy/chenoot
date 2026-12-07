@@ -71,7 +71,7 @@ const BRANCHES = {
       title: 'The second step lists what runs here',
       body: 'Every model the pipeline works with, what each costs in download size and memory, ' +
         'and where each one struggles at this particular job. Downloading one selects it, so ' +
-        'there is nothing to configure afterwards.'
+        'there is nothing to configure afterward.'
     },
     {
       title: 'It can check your machine first',
@@ -137,7 +137,7 @@ const CLOSING = [
 export function Walkthrough({ onFinish, onGoToModels }) {
   // The branch answer, held for the rest of the tour. Nothing is persisted from
   // it: this decides which three cards someone reads, not how the application
-  // behaves afterwards.
+  // behaves afterward.
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState(null);
 
@@ -191,7 +191,7 @@ export function Walkthrough({ onFinish, onGoToModels }) {
 
       <div className="walkthrough-foot">
         {/* Dots instead of a bar. The count changes once the branch is taken,
-            which a bar would render as progress going backwards. */}
+            which a bar would render as progress going backward. */}
         <span className="walkthrough-dots" aria-hidden="true">
           {sequence.map(function (item, index) {
             return (

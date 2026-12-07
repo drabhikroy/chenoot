@@ -78,8 +78,7 @@ test('status reports what is installed when the model is present', function () {
 
 test('status reports what is installed even when the chosen model is missing', function () {
   // The case that matters most. Someone whose settings name a model they never
-  // downloaded needs the list of what they do have, which is exactly the state
-  // where the field used to be absent.
+  // downloaded still needs the list of what they do have.
   const backend = new OllamaBackend({ model: 'llama3.1:8b', embeddingModel: 'nomic-embed-text' });
   return withFetch(function () {
     return Promise.resolve({

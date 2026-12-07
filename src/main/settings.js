@@ -25,7 +25,16 @@ function settingsPath() {
 function load() {
   try {
     const raw = fs.readFileSync(settingsPath(), 'utf8');
-    return Object.assign({}, DEFAULTS, JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    const stored = {};
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      Object.keys(parsed).forEach(function (key) {
+        if (key !== '__proto__' && key !== 'constructor' && key !== 'prototype') {
+          stored[key] = parsed[key];
+        }
+      });
+    }
+    return Object.assign({}, DEFAULTS, stored);
   } catch (error) {
     // A missing or unreadable file is not an error worth surfacing. Defaults
     // are a working configuration, and a first launch has no file by

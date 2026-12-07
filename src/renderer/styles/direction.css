@@ -225,7 +225,7 @@ h3 { font-size: var(--text-body); }
 }
 /* Width signals expected input. A number field stretched across eight hundred
    pixels invites a sentence, and a field that invites the wrong thing is a
-   defect regardless of what validation catches afterwards. */
+   defect regardless of what validation catches afterward. */
 .field { max-width: 62ch; }
 .field.narrow input, .field.narrow select { max-width: 12ch; }
 .field.medium input, .field.medium select { max-width: 34ch; }
@@ -3044,7 +3044,7 @@ a:hover { text-decoration-color: var(--color-text-primary); }
    not at twenty, and it will only accumulate. Picking from a grid is a choice
    among nine things; scrolling past all of them is a chore repeated on every
    visit. The grid stays visible with the open topic beneath it, so reading one
-   and wanting the next needs no step backwards. */
+   and wanting the next needs no step backward. */
 .topic-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

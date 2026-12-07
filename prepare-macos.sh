@@ -18,13 +18,11 @@
 # asserts nothing about who built the software, which is the honest position
 # for a build you produced yourself.
 #
-# SIGNING ORDER is what an earlier version of this script got wrong twice.
-# Apple discourages codesign --deep, and on a bundle with four frameworks and
-# four helper applications it produces a signature that fails validation.
-# Nested code has to be signed from the inside out. The second mistake was
-# worse: codesign errors were sent to /dev/null and the signing loops ran
-# inside pipelines, so a nested failure was both invisible and unable to stop
-# the script. Every error is now printed, and every step is checked.
+# SIGNING ORDER matters. Apple discourages codesign --deep, and on a bundle
+# with four frameworks and four helper applications it produces a signature
+# that fails validation, so nested code is signed from the inside out. Every
+# codesign error is printed and every step is checked, so a nested failure
+# stops the script instead of passing silently.
 
 set -uo pipefail
 
@@ -189,7 +187,7 @@ refused. When it is:
 That message only appears after an attempt has been blocked, so try to open the
 application first and then go looking for it.
 
-This is required once. Afterwards it opens normally.
+This is required once. Afterward it opens normally.
 
 Ollama must be running, with llama3.1:8b and nomic-embed-text pulled.
 NOTE

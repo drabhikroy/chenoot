@@ -132,9 +132,6 @@ const PRINTED = ['pdf'];
 // share. It lives in its own module and is reached through writeBinary.
 const BINARY = ['docx'];
 
-// Nothing is planned and unimplemented any more.
-const PLANNED = [];
-
 function write(format, run) {
   const writer = WRITERS[format];
   if (!writer) {
@@ -143,9 +140,6 @@ function write(format, run) {
     }
     if (BINARY.includes(format)) {
       throw new Error(format.toUpperCase() + ' is binary and is produced by writeBinary.');
-    }
-    if (PLANNED.includes(format)) {
-      throw new Error(format.toUpperCase() + ' export is not implemented yet.');
     }
     throw new Error('Unknown export format: ' + format);
   }
@@ -169,5 +163,5 @@ async function writeBinary(format, run) {
 
 module.exports = {
   write, writeBinary, toJson, toCsv, toText, csvField, guardFormula, safeName,
-  WRITERS, PLANNED, PRINTED, BINARY, PLATFORM_INFO
+  WRITERS, PRINTED, BINARY, PLATFORM_INFO
 };

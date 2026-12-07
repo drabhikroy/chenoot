@@ -2,7 +2,13 @@
 
 Entries are written as changes land. Dates are the day the version was tagged.
 
-## [Unreleased]
+## [1.3.1] - 2026-12-06
+
+### Security
+
+- The settings file is read without its `__proto__`, `constructor`, or
+  `prototype` keys, so a settings file edited by something other than the
+  application cannot change how the loaded settings object behaves.
 
 ### Fixed
 
@@ -27,6 +33,20 @@ Entries are written as changes land. Dates are the day the version was tagged.
   advisories in earlier 43 releases.
 - The release workflow gives write access only to the job that creates the
   draft release.
+- Every GitHub Action is pinned to a full commit, and the build workflow can
+  only read the repository. A new CI workflow runs the tests on each push and
+  checks that the committed `src/renderer/app.js` matches a fresh build of its
+  sources. Dependabot watches npm packages and the workflow actions.
+- The writing checks run the shared house standards from `house-standards/`,
+  the copy every app in the portfolio carries, with this application's
+  settings in `standards.config.json`. The comment density check stays with
+  this application, in `standards/density.js`.
+- `prepare-macos.sh` lives only at the top of the repository. The copy in
+  `scripts/` was a duplicate.
+
+### Removed
+
+- The empty list of planned export formats and the check that read it.
 
 ## [1.3.0] - 2026-09-28
 
@@ -273,7 +293,7 @@ First public release. Release notes are in `docs/RELEASE-NOTES-1.0.0.md`.
 
 ### Added
 
-- A landing page, shown when the application opens and reachable afterwards from
+- A landing page, shown when the application opens and reachable afterward from
   the wordmark. It shows one item being written and the five properties decided
   about it, and a specimen sheet of nine response formats as miniature items.
 - Response formats reference, with what each format measures well, what to watch

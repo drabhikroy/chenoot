@@ -217,18 +217,6 @@ test('every export format the results screen offers is handled', function () {
   );
 });
 
-test('nothing is offered that is known to be unimplemented', function () {
-  const screen = read('src/renderer/screens/ResultsScreen.jsx');
-  const formatsBlock = screen.slice(screen.indexOf('const FORMATS'), screen.indexOf('function AuditTable'));
-  const offered = collect(formatsBlock, /id: '([^']+)'/g);
-  const { PLANNED } = require('../src/main/exports');
-
-  // A format on the planned list is one that throws by design. Offering it is
-  // exactly the bug this file exists to catch.
-  const wrong = Array.from(offered).filter(function (id) { return PLANNED.includes(id); });
-  assert.deepStrictEqual(wrong, [], 'the results screen offers formats that throw by design');
-});
-
 test('the step labels in the renderer match the pipeline registry', function () {
   const main = read('src/renderer/main.jsx');
   const block = main.slice(main.indexOf('const STEPS = ['), main.indexOf('function initialStates'));
@@ -303,10 +291,9 @@ test('the packaging configuration is intact', function () {
 });
 
 test('the run input carries every field a step reads from it', function () {
-  // The specification was silently dropped when ipc rebuilt the raw input,
-  // which left the gate reporting every required field absent on a form that
-  // had been filled in completely. Nothing failed; the run simply stopped for
-  // the wrong reason.
+  // If ipc drops a field while building the run input, the gate reports a
+  // completed form as missing required fields and the run stops for the
+  // wrong reason, with nothing else failing.
   const source = read('src/main/ipc.js');
   const built = source.slice(source.indexOf('const input = {'), source.indexOf('if (input.construct.length'));
 
@@ -378,9 +365,8 @@ test('no stylesheet rule is repeated verbatim more than twice', function () {
 });
 
 test('no renderer file uses an identifier it does not import or define', function () {
-  // The blank-screen failure: a component kept a reference to BUILD_STAMP after
-  // its import was removed. It built without complaint, because a bundler is
-  // happy to emit an undefined global, and it threw at first render.
+  // A bundler happily emits a reference to an undefined global, which then
+  // throws at first render and leaves a blank window. This catches it first.
   const fs = require('node:fs');
   const files = [];
   (function walk(directory) {

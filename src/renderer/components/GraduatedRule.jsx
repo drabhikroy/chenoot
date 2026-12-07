@@ -1,19 +1,13 @@
 // The graduated rule.
 //
-// Rebuilt from tick marks into segments. The previous version put nine hairline
-// graduations on a single line, which was accurate, quiet, and almost invisible
-// at the size it renders. It also asked the eye to infer progress from which
-// marks had changed color, which is a lot to ask of a two pixel line.
-//
-// Each step is now a segment with its own fill, so progress is a quantity of
-// color, not a change in a mark. The minor graduations stay inside the
-// segments, because they were what made this read as an instrument and not
-// a loading bar, and losing them would lose the reason the element exists.
+// Each step is a segment with its own fill, so progress reads as a quantity
+// of color rather than a change in a hairline mark. Minor graduations sit
+// inside the segments so the element reads as an instrument, not a loading
+// bar.
 //
 // It appears on two screens: the opening, at rest, where it states what is
 // about to happen, and the results certificate, complete, where it closes the
-// same statement. The pipeline screen no longer uses it, because the timeline
-// there carries the sequence better and showing it twice helped nobody.
+// same statement. The pipeline screen uses its timeline instead.
 
 const MINOR_PER_SEGMENT = 4;
 

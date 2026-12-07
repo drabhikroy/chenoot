@@ -60,7 +60,7 @@ function specimenFor(note) {
 // Reference for choosing a response format, as cards and not as prose.
 // Somebody at this screen is comparing formats, and comparison across twelve
 // paragraphs means holding twelve paragraphs in mind. Cards put them side by
-// side, the drawing on each carries the distinction that matters most, and the
+// side, the illustration on each carries the distinction that matters most, and the
 // reading matter waits behind the card until it is asked for. Grouped by the
 // shape of the response, not by subject, because that is the distinction the
 // drawings show and the one that decides whether a format suits a question at

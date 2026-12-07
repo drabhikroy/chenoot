@@ -1,22 +1,22 @@
-// House standards test suite. Run with: node test/standards.test.js
+// House standards check. Run with: node test/standards-check.js
 //
 // This runs before the palette audit in the build script, on the reasoning that
 // a violation caught on the first commit costs a minute and the same violation
 // caught in month three costs an afternoon of rewriting comments.
+//
+// The writing rules (dashes, contractions, blocked words, the derivation sense
+// of "drawn", American spelling) come from house-standards/, the copy every app
+// carries, with Chenoot's settings in standards.config.json. The comment
+// density floor below is Chenoot's own.
 
 const fs = require('fs');
 const path = require('path');
-const {
-  findBannedTerms,
-  findForbiddenCharacters,
-  findContractions,
-  findBritishSpellings,
-  commentDensity
-} = require('../standards/prose');
+const { execFileSync } = require('child_process');
+const { commentDensity } = require('../standards/density');
 
 const ROOT = path.join(__dirname, '..');
 const SOURCE_EXTENSIONS = ['.js', '.jsx', '.css', '.md', '.html'];
-const SKIP_DIRECTORIES = new Set(['node_modules', '.git', 'dist', 'build']);
+const SKIP_DIRECTORIES = new Set(['node_modules', '.git', 'dist', 'build', 'house-standards']);
 
 // Generated files are excluded. They are outputs of a build step, not
 // anything a person wrote, so holding them to a comment density target or a
@@ -40,30 +40,6 @@ const GENERATED = new Set([
 // no rule, so only the floor remains.
 const DENSITY_FLOOR = 0.15;
 
-// The lexicon has to name the banned terms in order to ban them, and the audit
-// script has to print the word "separation" alongside them. Excluding the
-// standards machinery from its own prose checks avoids that circularity.
-//
-// The format reference is exempt for a different reason. It carries the titles
-// of published papers exactly as they were published, and two of those titles
-// happen to contain words on the list. A citation edited to satisfy a house
-// style no longer points at the paper it names, and a reader searching for the
-// altered wording would not find it. The prose around the citations is held to
-// the list by reading it, the same as everything else.
-const LEXICON_EXEMPT = new Set([
-  'standards/lexicon.js',
-  'src/renderer/reference/formats-reference.js'
-]);
-
-// The spelling list names every British form it bans, and its test has to
-// feed it British forms, so both are exempt from the check they define. The format reference is exempt for the reason given above, since
-// a paper published in British spelling keeps that spelling in its citation.
-const SPELLING_EXEMPT = new Set([
-  'standards/spelling.js',
-  'test/spelling.test.js',
-  'src/renderer/reference/formats-reference.js'
-]);
-
 function walk(directory, collected) {
   fs.readdirSync(directory, { withFileTypes: true }).forEach(function (entry) {
     if (entry.isDirectory()) {
@@ -82,33 +58,24 @@ function walk(directory, collected) {
 const failures = [];
 const files = walk(ROOT, []);
 
+// The shared runner is an ES module, so it runs as its own process. Its
+// findings arrive one per line, followed by a count.
+try {
+  execFileSync(process.execPath, [path.join(ROOT, 'house-standards', 'standards.mjs'), '--root', ROOT],
+    { encoding: 'utf8' });
+} catch (error) {
+  String(error.stdout || '').split('\n')
+    .filter(function (line) { return line && !/^\d+ findings$/.test(line); })
+    .forEach(function (line) { failures.push(line); });
+  if (!error.stdout) failures.push('house-standards runner failed: ' + error.message);
+}
+
 files.forEach(function (file) {
   const relative = path.relative(ROOT, file).split(path.sep).join('/');
     if (GENERATED.has(relative)) {
     return;
   }
   const source = fs.readFileSync(file, 'utf8');
-
-  if (!LEXICON_EXEMPT.has(relative)) {
-    findBannedTerms(source).forEach(function (hit) {
-      failures.push(relative + ':' + hit.line + '  banned term "' + hit.term + '"');
-    });
-  }
-
-  findForbiddenCharacters(source).forEach(function (hit) {
-    failures.push(relative + ':' + hit.line + '  ' + hit.name);
-  });
-
-  if (!SPELLING_EXEMPT.has(relative)) {
-    findBritishSpellings(source).forEach(function (hit) {
-      failures.push(relative + ':' + hit.line + '  British spelling "' + hit.word +
-        '", use "' + hit.american + '"');
-    });
-  }
-
-  findContractions(source).forEach(function (hit) {
-    failures.push(relative + ':' + hit.line + '  contraction "' + hit.text + '"');
-  });
 
   // Density applies to executable source. Markdown, CSS, and HTML carry their
   // explanation in the prose itself, so measuring comment lines there would

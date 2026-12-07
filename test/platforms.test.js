@@ -61,7 +61,7 @@ test('redcap codes stay on the ascending scale whichever way the anchors read', 
   // The default prints the most positive anchor first, so the choice list opens
   // with the top of the scale. The code beside it has to stay the top of the
   // scale too. Numbering the presented list from one instead would read
-  // correctly and score backwards, which is the worst of both.
+  // correctly and score backward, which is the worst of both.
   const { contents } = platforms.toRedcap(RUN);
   assert.ok(contents.includes('5, Strongly agree | 4, Agree'), contents.slice(0, 400));
   assert.ok(contents.includes('1, Strongly disagree'));

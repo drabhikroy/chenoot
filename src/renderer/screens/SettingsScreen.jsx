@@ -176,9 +176,7 @@ export function SettingsScreen({
   const can = status.capabilities || { pull: false, embed: false };
 
   // Models are downloaded in Setup, where the catalog also shows what each one
-  // requires to run. A duplicate download control was removed from this screen
-  // because it called a state setter that is not available here and would have
-  // failed when clicked. The problem went unnoticed because nothing used it.
+  // requires to run, so this screen offers no download control of its own.
 
   return (
     <Modal

@@ -82,7 +82,7 @@ function round(value) {
 // The item icons, built from the same shape descriptors the component reads. Class names become presentation attributes, since a standalone file
 // carries no stylesheet.
 function shapeToSvg(shape) {
-  const stroke = shape.cls === 'mark' ? 'currentColor' : 'currentColor';
+  const stroke = 'currentColor';
   const opacity = shape.cls === 'mark' ? '1'
     : shape.cls === 'outline' ? '0.65'
     : shape.cls === 'reverse' ? '0.15'

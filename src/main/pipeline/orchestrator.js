@@ -1,5 +1,5 @@
 // Runs the eight steps in order, records each one to the audit trail, and
-// emits events the renderer draws from.
+// emits events the renderer reads.
 //
 // The orchestrator holds no knowledge of what any step does. It knows how to
 // run something, time it, write down what happened, and stop when asked. Step

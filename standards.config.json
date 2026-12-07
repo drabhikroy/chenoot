@@ -1,0 +1,51 @@
+{
+  "extensions": [
+    ".md",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".css",
+    ".html",
+    ".sh",
+    ".command",
+    ".py",
+    ".R",
+    ".r",
+    ".Rmd",
+    ".qmd",
+    ".swift",
+    ".yml",
+    ".yaml",
+    ".plist",
+    ".entitlements",
+    ".txt",
+    ".svg",
+    ".toml",
+    ".rs",
+    ".xml",
+    ".cff"
+  ],
+  "exclude": [
+    "LICENSE*",
+    "*/LICENSE*",
+    "*package-lock.json",
+    "*.min.js",
+    "src/renderer/app.js",
+    "src/renderer/build-stamp.js",
+    "src/renderer/tokens/palettes.css",
+    "design/palettes.generated.css"
+  ],
+  "allowed_terms": [
+    "Custom Alignment"
+  ],
+  "spelling_technical": [
+    "fullyLabelled"
+  ],
+  "quoted_phrases": [
+    "A technique for the measurement of attitudes",
+    "Psychometric perspectives using"
+  ]
+}

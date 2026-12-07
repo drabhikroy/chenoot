@@ -182,7 +182,7 @@ export const TYPES = [
     asks: 'Several separate short answers, not one passage.',
     body: 'Used when the respondent should supply discrete items.',
     example: 'Please list up to three activities in which you participated.\n1. ____\n2. ____\n3. ____',
-    good: ['Separates the answers for you, so no parsing of a paragraph afterwards.'],
+    good: ['Separates the answers for you, so no parsing of a paragraph afterward.'],
     watch: ['The number of boxes suggests how many answers are expected.']
   },
   {
@@ -272,7 +272,7 @@ export const TYPES = [
     asks: 'Which of these two.',
     body:
       'One comparison at a time. Repeated across the set, the answers can be combined into an ' +
-      'ordering afterwards.',
+      'ordering afterward.',
     example: 'Which of these is more important to you?\n( ) Option A   ( ) Option B',
     good: ['Each judgment is easy, even when the full ordering would be hard.'],
     watch: [
