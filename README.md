@@ -497,11 +497,23 @@ notarized by Apple. electron-builder finds the certificate in Keychain Access
 automatically, so nothing in the build configuration names one directly.
 
 Notarization runs through `scripts/notarize.js`, an electron-builder
-`afterSign` hook that reads `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and
-`APPLE_TEAM_ID` from the environment and submits the signed build to Apple's
-notary service. When those variables are not all set, the hook prints why
-and returns, so `dist:linux`, `dist:win`, and a macOS build made without
-notarization credentials on hand all continue to work.
+`afterSign` hook, and `scripts/notarize-dmgs.js`, which notarizes each DMG.
+Both take their credentials from `scripts/notary-credentials.js`, which
+accepts any one of three sets from the environment, in the order
+electron-builder itself uses.
+
+- An Apple ID: `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID`.
+- An App Store Connect API key: `APPLE_API_KEY` (the path to the `.p8`
+  file), `APPLE_API_KEY_ID`, and `APPLE_API_ISSUER`. GitHub Actions uses this
+  one, since a change to the Apple ID password revokes every app-specific
+  password but leaves an API key working.
+- A notarytool profile saved in the Keychain with
+  `xcrun notarytool store-credentials`: `APPLE_KEYCHAIN_PROFILE`, set to the
+  profile's name. This is the easiest way to notarize a build on your own Mac.
+
+When none is complete, the hooks print why and return, so `dist:linux`,
+`dist:win`, and a macOS build made without notarization credentials on hand
+all continue to work.
 
 To confirm a built copy is signed and notarized:
 
@@ -517,8 +529,10 @@ Public releases are built and notarized on GitHub Actions
 (`.github/workflows/build-macos.yml`), triggered manually from the Actions
 tab or with `gh workflow run build-macos.yml`. The certificate and Apple
 credentials are stored as encrypted repository secrets (`CSC_LINK`,
-`CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
-`APPLE_TEAM_ID`) and never touch the local machine that triggers the run.
+`CSC_KEY_PASSWORD`, `APPLE_API_KEY_P8` holding the text of the `.p8` file,
+`APPLE_API_KEY_ID`, and `APPLE_API_ISSUER`) and never touch the local machine
+that triggers the run. The release workflow writes the key to a file on the
+runner for that run only.
 Building locally with `npm run dist:mac` works the same way in principle,
 but depends on the local network actually being able to reach Apple's
 notary service and timestamp authority, and some networks block one or

@@ -12,6 +12,7 @@
 
 const { notarize } = require('@electron/notarize');
 const { execFileSync } = require('node:child_process');
+const { notaryCredentials, MISSING } = require('./notary-credentials');
 
 // electron-builder hands this hook a build result object, not a list. The
 // paths of everything it built are in its artifactPaths field, alongside the
@@ -28,15 +29,9 @@ function dmgPathsFrom(buildResult) {
 exports.dmgPathsFrom = dmgPathsFrom;
 
 exports.default = async function afterAllArtifactBuild(buildResult) {
-  const appleId = process.env.APPLE_ID;
-  const appleIdPassword = process.env.APPLE_APP_SPECIFIC_PASSWORD;
-  const teamId = process.env.APPLE_TEAM_ID;
-
-  if (!appleId || !appleIdPassword || !teamId) {
-    console.log(
-      'Skipping DMG notarization: APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, ' +
-      'and APPLE_TEAM_ID must all be set in the environment.'
-    );
+  const credentials = notaryCredentials();
+  if (!credentials) {
+    console.log('Skipping DMG notarization: ' + MISSING);
     return [];
   }
 
@@ -44,13 +39,7 @@ exports.default = async function afterAllArtifactBuild(buildResult) {
 
   for (const dmgPath of dmgPaths) {
     console.log(`Notarizing ${dmgPath}`);
-    await notarize({
-      appBundleId: 'com.abhikroy.chenoot',
-      appPath: dmgPath,
-      appleId,
-      appleIdPassword,
-      teamId
-    });
+    await notarize(Object.assign({ appBundleId: 'com.abhikroy.chenoot', appPath: dmgPath }, credentials.options));
     console.log(`Notarized ${dmgPath}`);
 
     execFileSync('xcrun', ['stapler', 'staple', dmgPath]);

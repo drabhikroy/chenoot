@@ -58,10 +58,23 @@ jobs:
           cache: npm
       - run: npm ci
       # macOS is built with the Developer ID certificate and the notary
-      # credentials. Without them electron-builder finds no identity and the
+      # key. Without them electron-builder finds no identity and the
       # notarization hooks skip themselves, so the build still succeeds and
       # produces a DMG that Gatekeeper refuses. That failure is silent here and
       # only shows on the machine of the person who downloads it.
+      - if: matrix.os == 'macos-latest'
+        name: Write the notary key
+        # The App Store Connect API key notarizes the build. Unlike an
+        # app-specific password, a change to the Apple ID password does not
+        # revoke it. The key text lives in a secret and is written to a file
+        # only for this run, since notarytool reads the key from a path.
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$key"
+          chmod 600 "$key"
+          echo "APPLE_API_KEY=$key" >> "$GITHUB_ENV"
       - if: matrix.os == 'macos-latest'
         run: npm run ${{ matrix.script }}
         env:
@@ -70,9 +83,8 @@ jobs:
           GH_TOKEN: ''
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
       # The Apple credentials are kept away from the other two platforms.
       # electron-builder reads CSC_LINK for Windows signing as well, and handed
       # the Apple certificate it would try to sign the installer with it.

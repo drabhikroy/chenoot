@@ -522,16 +522,50 @@ test('the DMG notarization hook reads the build result electron-builder passes',
   assert.deepStrictEqual(dmgPathsFrom({}), []);
 });
 
+const NOTARY_VARIABLES = [
+  'APPLE_ID', 'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_TEAM_ID',
+  'APPLE_API_KEY', 'APPLE_API_KEY_ID', 'APPLE_API_ISSUER',
+  'APPLE_KEYCHAIN_PROFILE', 'APPLE_KEYCHAIN'
+];
+
 test('the DMG notarization hook skips quietly without credentials', async function () {
+  // Every credential variable is cleared, not only the Apple ID, since the
+  // hook also accepts an API key or a Keychain profile.
   const hook = require('../scripts/notarize-dmgs').default;
-  const saved = process.env.APPLE_ID;
-  delete process.env.APPLE_ID;
+  const saved = {};
+  NOTARY_VARIABLES.forEach(function (name) {
+    saved[name] = process.env[name];
+    delete process.env[name];
+  });
   try {
     const added = await hook({ artifactPaths: ['/tmp/dist/Chenoot-arm64.dmg'] });
     assert.deepStrictEqual(added, []);
   } finally {
-    if (saved !== undefined) {
-      process.env.APPLE_ID = saved;
-    }
+    NOTARY_VARIABLES.forEach(function (name) {
+      if (saved[name] !== undefined) {
+        process.env[name] = saved[name];
+      }
+    });
   }
+});
+
+test('notary credentials follow the order electron-builder uses', function () {
+  // The build notarizes the application itself and both hooks notarize again,
+  // so all three must settle on the same credentials from the same variables.
+  const { notaryCredentials } = require('../scripts/notary-credentials');
+  const appleId = { APPLE_ID: 'a@b.c', APPLE_APP_SPECIFIC_PASSWORD: 'p', APPLE_TEAM_ID: 'T' };
+  const apiKey = { APPLE_API_KEY: '/tmp/AuthKey.p8', APPLE_API_KEY_ID: 'K', APPLE_API_ISSUER: 'I' };
+
+  assert.strictEqual(notaryCredentials({}), null);
+  assert.strictEqual(notaryCredentials(apiKey).kind, 'api-key');
+  assert.deepStrictEqual(notaryCredentials(apiKey).options,
+    { appleApiKey: '/tmp/AuthKey.p8', appleApiKeyId: 'K', appleApiIssuer: 'I' });
+  assert.strictEqual(notaryCredentials(Object.assign({}, appleId, apiKey)).kind, 'apple-id');
+  assert.deepStrictEqual(notaryCredentials({ APPLE_KEYCHAIN_PROFILE: 'chenoot' }).options,
+    { keychainProfile: 'chenoot' });
+
+  // A partial Apple ID set falls through to the API key rather than failing.
+  assert.strictEqual(notaryCredentials(Object.assign({ APPLE_ID: 'a@b.c' }, apiKey)).kind, 'api-key');
+  // A partial API key is not enough on its own.
+  assert.strictEqual(notaryCredentials({ APPLE_API_KEY: '/tmp/AuthKey.p8' }), null);
 });

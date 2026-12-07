@@ -41,6 +41,10 @@ Entries are written as changes land. Dates are the day the version was tagged.
   the copy every app in the portfolio carries, with this application's
   settings in `standards.config.json`. The comment density check stays with
   this application, in `standards/density.js`.
+- Release builds are notarized with an App Store Connect API key in place of
+  an Apple ID and app-specific password, which a change to the Apple ID
+  password revokes. A build on your own Mac can use a notarytool profile
+  saved in the Keychain instead, and the Apple ID still works where it is set.
 - `prepare-macos.sh` lives only at the top of the repository. The copy in
   `scripts/` was a duplicate.
 
