@@ -149,6 +149,6 @@
     "electron-builder": "^26.16.1",
     "esbuild": "0.23.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^19.3.1"
   }
 }
