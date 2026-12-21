@@ -141,7 +141,7 @@
     "afterAllArtifactBuild": "scripts/notarize-dmgs.js"
   },
   "dependencies": {
-    "docx": "^9.7.1"
+    "docx": "^9.16.2"
   },
   "devDependencies": {
     "@electron/notarize": "^2.5.0",
